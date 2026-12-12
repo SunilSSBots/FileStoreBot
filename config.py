@@ -27,7 +27,7 @@ API_HASH = environ.get("API_HASH", "")
 BOT_TOKEN = environ.get("BOT_TOKEN", "")
 BOT_USERNAME = environ.get("BOT_USERNAME", "SS_File_StoreBot").replace("@", "")
 
-PICS = (environ.get('PICS', 'https://ibb.co/M5fpFZVQ')).split()
+PICS = (environ.get('PICS', 'https://iili.io/oTqkwDG.jpg')).split()
 ADMINS = [int(admin) for admin in environ.get('ADMINS', '2032446867').split() if id_pattern.search(admin)]
 PORT = int(environ.get("PORT", "3000") or 3000)
 
