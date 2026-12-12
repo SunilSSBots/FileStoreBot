@@ -12,6 +12,7 @@ import pytz
 from pyrogram import Client, idle
 from pyrogram.types import Message
 from typing import Union, Optional, AsyncGenerator
+import aiohttp
 from aiohttp import web
 from config import (
     API_ID, 
@@ -19,7 +20,9 @@ from config import (
     BOT_TOKEN, 
     LOG_CHANNEL, 
     PORT,
-    BOT_USERNAME
+    BOT_USERNAME,
+    KEEP_ALIVE_URL,
+    PING_INTERVAL
 )
 from Script import script
 
@@ -69,6 +72,7 @@ app_bot = FileStoreBot()
 routes = web.RouteTableDef()
 
 @routes.get("/")
+@routes.head("/")
 async def root_handler(_):
     return web.json_response({
         "status": "running",
@@ -80,8 +84,31 @@ async def root_handler(_):
     })
 
 @routes.get("/health")
+@routes.head("/health")
 async def health_handler(_):
     return web.json_response({"status": "ok"})
+
+async def keep_alive_pinger():
+    """Periodically pings the public service /health URL to keep free Render instances awake."""
+    if not KEEP_ALIVE_URL or not KEEP_ALIVE_URL.startswith(("http://", "https://")):
+        logger.info("Keep-alive self-ping disabled (no valid KEEP_ALIVE_URL / RENDER_EXTERNAL_URL set).")
+        return
+
+    health_url = f"{KEEP_ALIVE_URL}/health"
+    interval = max(60, PING_INTERVAL)
+    logger.info(f"Keep-alive self-ping enabled for {health_url} every {interval}s")
+
+    timeout = aiohttp.ClientTimeout(total=15)
+    async with aiohttp.ClientSession(timeout=timeout) as session:
+        while True:
+            try:
+                await asyncio.sleep(interval)
+                async with session.get(health_url) as resp:
+                    logger.info(f"Keep-alive ping {health_url} -> HTTP {resp.status}")
+            except asyncio.CancelledError:
+                break
+            except Exception as e:
+                logger.warning(f"Keep-alive ping failed: {e}")
 
 async def start():
     print("\n" + "="*60)
@@ -104,6 +131,9 @@ async def start():
     site = web.TCPSite(runner, "0.0.0.0", PORT)
     await site.start()
     print(f"🌐 Health-check server listening on port {PORT}")
+
+    # Start background keep-alive pinger (auto-uses RENDER_EXTERNAL_URL on Render)
+    ping_task = asyncio.create_task(keep_alive_pinger())
 
     # Send restart alert to LOG_CHANNEL
     tz = pytz.timezone('Asia/Kolkata')
@@ -130,8 +160,16 @@ async def start():
     print("# Join Our Telegram Channel :- @SSBotsUpdates")
     print("# Subscribe YouTube Channel For More Bots Updates :- SunilWebTricks")
     print("# Ask Doubt Contact Me On telegram @Sunil_Sharma_2_0_Bot\n")
-    await idle()
-    await app_bot.stop()
+    try:
+        await idle()
+    finally:
+        ping_task.cancel()
+        try:
+            await ping_task
+        except asyncio.CancelledError:
+            pass
+        await runner.cleanup()
+        await app_bot.stop()
 
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()
