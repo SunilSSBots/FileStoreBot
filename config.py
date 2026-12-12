@@ -77,7 +77,7 @@ KEEP_ALIVE_URL = (
     or environ.get("APP_URL")
     or DEFAULT_KEEP_ALIVE_URL
 ).strip().rstrip("/")
-PING_INTERVAL = int(environ.get("PING_INTERVAL", "600") or 600)  # Seconds (default: 10 min)
+PING_INTERVAL = int(environ.get("PING_INTERVAL", "300") or 300)  # Seconds 
 
 # Join Our Telegram Channel :- @SSBotsUpdates
 # Subscribe YouTube Channel For More Bots Updates :- SunilWebTricks
