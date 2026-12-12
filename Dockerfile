@@ -1,11 +1,21 @@
-FROM python:3.10-slim-bullseye
+FROM python:3.10-slim-bookworm
 
-RUN apt update && apt upgrade -y && apt install git ffmpeg -y
-COPY requirements.txt /requirements.txt
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
 
-RUN pip3 install -U pip && pip3 install -U -r /requirements.txt
-RUN mkdir /SS-File-Store
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git \
+    ffmpeg \
+    gcc \
+    python3-dev \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /SS-File-Store
-COPY . /SS-File-Store
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -r requirements.txt
+
+COPY . .
 
 CMD ["python3", "bot.py"]
