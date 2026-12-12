@@ -2,8 +2,8 @@ name: Keep Render Bot Alive
 
 on:
   schedule:
-    # Ping every 10 minutes to prevent Render free web services from sleeping after 15m idle
-    - cron: '*/10 * * * *'
+    # Ping every 5 minutes so even with GitHub Actions queue jitter, Render stays under its 15m idle limit
+    - cron: '*/5 * * * *'
   workflow_dispatch:
 
 jobs:
