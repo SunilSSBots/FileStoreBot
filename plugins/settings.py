@@ -61,7 +61,7 @@ def format_settings_text(settings: dict) -> str:
         "🟢 Enabled" if settings.get("deals_mode") else "🔴 Disabled",
         settings.get("fsub_channel") or "Disabled",
         settings.get("deals_channel") or "Not Set",
-        settings.get("log_channel") or LOG_CHANNEL,
+        settings.get("log_channel") or LOG_CHANNEL or "Not Set",
         settings.get("shortener_url") or "Not Set",
         "Configured (Hidden)" if settings.get("shortener_api") else "Not Set",
     )
@@ -145,7 +145,7 @@ def _get_prompt_details(field: str, settings: dict) -> tuple[str, InlineKeyboard
         return text, _build_prompt_keyboard("deals", allow_clear=True)
 
     if field == "log":
-        current = settings.get("log_channel") or LOG_CHANNEL
+        current = settings.get("log_channel") or LOG_CHANNEL or "Not Set"
         text = (
             "📂 <b>Configure Storage / Log Channel</b>\n\n"
             f"<blockquote><b>Current:</b> <code>{current}</code></blockquote>\n\n"
