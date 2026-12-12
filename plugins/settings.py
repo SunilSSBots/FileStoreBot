@@ -220,149 +220,159 @@ async def settings_value_input_handler(client: Client, message: Message):
 
     field = state["field"]
     menu_msg: Message = state["menu_message"]
-    raw_text = (message.text or "").strip()
+    raw_text = (message.text or message.caption or "").strip()
 
-    # Stop propagation so forwarded channel media never triggers genlink.py
-    message.stop_propagation()
-
-    if raw_text.lower() in ("/cancel", "cancel"):
-        clear_pending_input(admin_id)
-        settings = await db.get_bot_settings()
-        await edit_settings_message(menu_msg, settings)
-        notice = await message.reply("❌ <b>Cancelled.</b> Returned to Settings.", parse_mode=enums.ParseMode.HTML)
-        asyncio.create_task(_auto_delete_notice([notice, message], delay=4))
-        return
-
-    from plugins.commands import parse_channel_id, get_invite_link, is_valid_tg_url
-
-    forwarded_chat = getattr(message, "forward_from_chat", None)
-
-    if field in ("fsub", "deals"):
-        parts = raw_text.split() if raw_text else []
-        custom_link = ""
-
-        if forwarded_chat and forwarded_chat.id:
-            parsed_ch = forwarded_chat.id
-            if getattr(forwarded_chat, "username", None):
-                custom_link = f"https://t.me/{forwarded_chat.username}"
-        elif parts:
-            parsed_ch = parse_channel_id(parts[0])
-            if len(parts) >= 2 and is_valid_tg_url(parts[1]):
-                custom_link = parts[1].strip()
-        else:
-            parsed_ch = None
-
-        if not parsed_ch:
-            err = await message.reply(
-                "⚠️ <b>Invalid channel input.</b>\n"
-                "Forward a channel message or send a valid channel ID (<code>-100...</code>) or <code>@username</code>.",
-                parse_mode=enums.ParseMode.HTML,
-            )
-            asyncio.create_task(_auto_delete_notice([err, message], delay=8))
+    try:
+        if raw_text.lower() in ("/cancel", "cancel"):
+            clear_pending_input(admin_id)
+            settings = await db.get_bot_settings()
+            await edit_settings_message(menu_msg, settings)
+            notice = await message.reply("❌ <b>Cancelled.</b> Returned to Settings.", parse_mode=enums.ParseMode.HTML)
+            asyncio.create_task(_auto_delete_notice([notice, message], delay=4))
             return
 
-        resolved_link = custom_link if is_valid_tg_url(custom_link) else ""
-        if not resolved_link:
-            resolved_link = await get_invite_link(client, parsed_ch) or ""
-        if not resolved_link and isinstance(parsed_ch, str):
-            resolved_link = f"https://t.me/{parsed_ch.lstrip('@')}"
+        from plugins.commands import parse_channel_id, get_invite_link, is_valid_tg_url
 
-        if field == "fsub":
-            await db.update_bot_settings({
-                "fsub_channel": str(parsed_ch),
-                "fsub_channel_link": resolved_link,
-            })
-            label = "Force-Sub Channel"
-        else:
-            await db.update_bot_settings({
-                "deals_channel": str(parsed_ch),
-                "deals_channel_link": resolved_link,
-            })
-            label = "Deals Channel"
+        forwarded_chat = getattr(message, "forward_from_chat", None)
+        if not forwarded_chat:
+            origin = getattr(message, "forward_origin", None)
+            forwarded_chat = getattr(origin, "chat", None)
 
-        clear_pending_input(admin_id)
-        settings = await db.get_bot_settings()
-        await edit_settings_message(menu_msg, settings)
+        if field in ("fsub", "deals"):
+            parts = raw_text.split() if raw_text else []
+            custom_link = ""
 
-        warn = "" if resolved_link else "\n⚠️ <i>Bot couldn't create an invite link yet—ensure the bot is Admin with Invite Users permission.</i>"
-        notice = await message.reply(
-            f"<blockquote>✅ <b>{label} Updated</b>\n\n"
-            f"• <b>Channel:</b> <code>{parsed_ch}</code>\n"
-            f"• <b>Invite Link:</b> <code>{resolved_link or 'Auto-generated at runtime'}</code>{warn}</blockquote>",
-            disable_web_page_preview=True,
-            parse_mode=enums.ParseMode.HTML,
-        )
-        asyncio.create_task(_auto_delete_notice([notice, message], delay=10))
-        return
+            if forwarded_chat and forwarded_chat.id:
+                parsed_ch = forwarded_chat.id
+                if getattr(forwarded_chat, "username", None):
+                    custom_link = f"https://t.me/{forwarded_chat.username}"
+            elif parts:
+                parsed_ch = parse_channel_id(parts[0])
+                if len(parts) >= 2 and is_valid_tg_url(parts[1]):
+                    custom_link = parts[1].strip()
+            else:
+                parsed_ch = None
 
-    if field == "log":
-        if forwarded_chat and forwarded_chat.id:
-            ch_id = int(forwarded_chat.id)
-        else:
-            try:
-                ch_id = int(raw_text.split()[0])
-            except (ValueError, IndexError):
+            if not parsed_ch:
                 err = await message.reply(
-                    "⚠️ <b>Invalid Log Channel ID.</b>\n"
-                    "Forward a message from your storage channel or send a numeric ID like <code>-1002818525384</code>.",
+                    "⚠️ <b>Invalid channel input.</b>\n"
+                    "Forward a channel message or send a valid channel ID (<code>-100...</code>) or <code>@username</code>.",
                     parse_mode=enums.ParseMode.HTML,
                 )
                 asyncio.create_task(_auto_delete_notice([err, message], delay=8))
                 return
 
-        await db.update_bot_settings({"log_channel": ch_id})
-        clear_pending_input(admin_id)
-        settings = await db.get_bot_settings()
-        await edit_settings_message(menu_msg, settings)
+            resolved_link = custom_link if is_valid_tg_url(custom_link) else ""
+            if not resolved_link:
+                resolved_link = await get_invite_link(client, parsed_ch) or ""
+            if not resolved_link and isinstance(parsed_ch, str):
+                resolved_link = f"https://t.me/{parsed_ch.lstrip('@')}"
 
-        notice = await message.reply(
-            f"<blockquote>✅ <b>Log Channel Updated</b>\n\n"
-            f"• <b>Storage ID:</b> <code>{ch_id}</code></blockquote>",
-            parse_mode=enums.ParseMode.HTML,
-        )
-        asyncio.create_task(_auto_delete_notice([notice, message], delay=8))
-        return
+            if field == "fsub":
+                await db.update_bot_settings({
+                    "fsub_channel": str(parsed_ch),
+                    "fsub_channel_link": resolved_link,
+                })
+                label = "Force-Sub Channel"
+            else:
+                await db.update_bot_settings({
+                    "deals_channel": str(parsed_ch),
+                    "deals_channel_link": resolved_link,
+                })
+                label = "Deals Channel"
 
-    if field == "shortener":
-        parts = raw_text.split()
-        if len(parts) < 2:
-            err = await message.reply(
-                "⚠️ <b>Invalid format.</b>\n"
-                "Send both domain and API key separated by a space:\n"
-                "<code>droplink.co YOUR_API_KEY</code>",
+            clear_pending_input(admin_id)
+            settings = await db.get_bot_settings()
+            await edit_settings_message(menu_msg, settings)
+
+            warn = "" if resolved_link else "\n⚠️ <i>Bot couldn't create an invite link yet—ensure the bot is Admin with Invite Users permission.</i>"
+            notice = await message.reply(
+                f"<blockquote>✅ <b>{label} Updated</b>\n\n"
+                f"• <b>Channel:</b> <code>{parsed_ch}</code>\n"
+                f"• <b>Invite Link:</b> <code>{resolved_link or 'Auto-generated at runtime'}</code>{warn}</blockquote>",
+                disable_web_page_preview=True,
                 parse_mode=enums.ParseMode.HTML,
             )
-            asyncio.create_task(_auto_delete_notice([err, message], delay=8))
+            asyncio.create_task(_auto_delete_notice([notice, message], delay=10))
             return
 
-        domain_val = parts[0].strip().replace("https://", "").replace("http://", "").strip("/")
-        api_val = parts[1].strip()
+        if field == "log":
+            if forwarded_chat and forwarded_chat.id:
+                ch_id = int(forwarded_chat.id)
+            else:
+                try:
+                    ch_id = int(raw_text.split()[0])
+                except (ValueError, IndexError):
+                    err = await message.reply(
+                        "⚠️ <b>Invalid Log Channel ID.</b>\n"
+                        "Forward a message from your storage channel or send a numeric ID like <code>-1002818525384</code>.",
+                        parse_mode=enums.ParseMode.HTML,
+                    )
+                    asyncio.create_task(_auto_delete_notice([err, message], delay=8))
+                    return
 
-        if not validate_domain(domain_val):
-            err = await message.reply(
-                "⚠️ <b>Invalid domain name.</b>\n"
-                "Example: <code>droplink.co YOUR_API_KEY</code>",
+            await db.update_bot_settings({"log_channel": ch_id})
+            clear_pending_input(admin_id)
+            settings = await db.get_bot_settings()
+            await edit_settings_message(menu_msg, settings)
+
+            notice = await message.reply(
+                f"<blockquote>✅ <b>Log Channel Updated</b>\n\n"
+                f"• <b>Storage ID:</b> <code>{ch_id}</code></blockquote>",
                 parse_mode=enums.ParseMode.HTML,
             )
-            asyncio.create_task(_auto_delete_notice([err, message], delay=8))
+            asyncio.create_task(_auto_delete_notice([notice, message], delay=8))
             return
 
-        await db.update_bot_settings({
-            "shortener_url": domain_val,
-            "shortener_api": api_val,
-        })
-        clear_pending_input(admin_id)
-        settings = await db.get_bot_settings()
-        await edit_settings_message(menu_msg, settings)
+        if field == "shortener":
+            parts = raw_text.split()
+            if len(parts) < 2:
+                err = await message.reply(
+                    "⚠️ <b>Invalid format.</b>\n"
+                    "Send both domain and API key separated by a space:\n"
+                    "<code>droplink.co YOUR_API_KEY</code>",
+                    parse_mode=enums.ParseMode.HTML,
+                )
+                asyncio.create_task(_auto_delete_notice([err, message], delay=8))
+                return
 
-        notice = await message.reply(
-            f"<blockquote>✅ <b>Shortener Configuration Updated</b>\n\n"
-            f"• <b>Domain:</b> <code>{domain_val}</code>\n"
-            f"• <b>API Key:</b> <code>Configured</code></blockquote>",
+            domain_val = parts[0].strip().replace("https://", "").replace("http://", "").strip("/")
+            api_val = parts[1].strip()
+
+            if not validate_domain(domain_val):
+                err = await message.reply(
+                    "⚠️ <b>Invalid domain name.</b>\n"
+                    "Example: <code>droplink.co YOUR_API_KEY</code>",
+                    parse_mode=enums.ParseMode.HTML,
+                )
+                asyncio.create_task(_auto_delete_notice([err, message], delay=8))
+                return
+
+            await db.update_bot_settings({
+                "shortener_url": domain_val,
+                "shortener_api": api_val,
+            })
+            clear_pending_input(admin_id)
+            settings = await db.get_bot_settings()
+            await edit_settings_message(menu_msg, settings)
+
+            notice = await message.reply(
+                f"<blockquote>✅ <b>Shortener Configuration Updated</b>\n\n"
+                f"• <b>Domain:</b> <code>{domain_val}</code>\n"
+                f"• <b>API Key:</b> <code>Configured</code></blockquote>",
+                parse_mode=enums.ParseMode.HTML,
+            )
+            asyncio.create_task(_auto_delete_notice([notice, message], delay=8))
+            return
+    except Exception as e:
+        logger.error(f"Error handling settings input for field '{field}': {e}", exc_info=True)
+        await message.reply(
+            f"❌ <b>Failed to save setting:</b> <code>{e}</code>",
             parse_mode=enums.ParseMode.HTML,
         )
-        asyncio.create_task(_auto_delete_notice([notice, message], delay=8))
-        return
+    finally:
+        # Must be raised AFTER processing finishes so genlink.py in group=0 does not run
+        message.stop_propagation()
 
 
 @Client.on_callback_query(
