@@ -4,7 +4,20 @@
 
 import logging
 import motor.motor_asyncio
-from config import DB_NAME, DB_URI, LOG_CHANNEL, SHORTLINK_API, SHORTLINK_URL, AUTO_DELETE
+from config import (
+    DB_NAME,
+    DB_URI,
+    LOG_CHANNEL,
+    SHORTLINK_API,
+    SHORTLINK_URL,
+    AUTO_DELETE,
+    FSUB_CHANNEL,
+    FSUB_CHANNEL_LINK,
+    DEALS_CHANNEL,
+    DEALS_CHANNEL_LINK,
+    DEALS_MODE,
+    SHORTENER_MODE,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -34,21 +47,24 @@ class Database:
         else:
             logger.warning("DB_URI is empty. Operating in memory-fallback mode.")
 
+    def _default_bot_settings(self) -> dict:
+        return {
+            "shortener_mode": SHORTENER_MODE,
+            "deals_mode": DEALS_MODE,
+            "shortener_url": SHORTLINK_URL or "",
+            "shortener_api": SHORTLINK_API or "",
+            "deals_channel": DEALS_CHANNEL or "",
+            "deals_channel_link": DEALS_CHANNEL_LINK or "",
+            "fsub_channel": FSUB_CHANNEL or "",
+            "fsub_channel_link": FSUB_CHANNEL_LINK or "",
+            "log_channel": LOG_CHANNEL or 0,
+            "auto_delete": AUTO_DELETE or 30,
+        }
+
     def _init_memory_fallback(self):
         self._users_memory = {}
         self._settings_memory = {}
-        self._bot_settings_memory = {
-            "shortener_mode": False,
-            "deals_mode": False,
-            "shortener_url": SHORTLINK_URL or "",
-            "shortener_api": SHORTLINK_API or "",
-            "deals_channel": "@Tg_Shoping",
-            "deals_channel_link": "https://t.me/Tg_Shoping",
-            "fsub_channel": "-1002818525384",
-            "fsub_channel_link": "https://t.me/SSBotsUpdates",
-            "log_channel": LOG_CHANNEL or -1002818525384,
-            "auto_delete": AUTO_DELETE or 30,
-        }
+        self._bot_settings_memory = self._default_bot_settings()
         self.is_connected = False
 
     async def add_user(self, id: int, name: str):
@@ -109,18 +125,7 @@ class Database:
 
     # --- Global Bot Dynamic Settings & Feature Controls ---
     async def get_bot_settings(self) -> dict:
-        default_settings = {
-            "shortener_mode": False,
-            "deals_mode": False,
-            "shortener_url": SHORTLINK_URL or "",
-            "shortener_api": SHORTLINK_API or "",
-            "deals_channel": "@Tg_Shoping",
-            "deals_channel_link": "https://t.me/Tg_Shoping",
-            "fsub_channel": "-1002818525384",
-            "fsub_channel_link": "https://t.me/SSBotsUpdates",
-            "log_channel": LOG_CHANNEL or -1002818525384,
-            "auto_delete": AUTO_DELETE or 30,
-        }
+        default_settings = self._default_bot_settings()
         if self.is_connected and self.bot_settings is not None:
             try:
                 data = await self.bot_settings.find_one({"type": "global_config"})
