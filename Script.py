@@ -3,8 +3,9 @@
 # Ask Doubt Contact Me On telegram @Sunil_Sharma_2_0_Bot
 
 class script(object):
-    START_TXT = """👋 <b>Welcome, {}!</b>
-✨ <b>{}</b> — <i>Fast &amp; Secure File Sharing</i>
+    START_TXT = """👋 <b>Hello, {} !</b>
+    
+✨ <b>Welcome To {}</b> <i>Fast &amp; Secure File Sharing</i>
 
 <blockquote>📁 <b>What I Can Do:</b>
 • Generate permanent, shareable Telegram file links
@@ -12,7 +13,7 @@ class script(object):
 • Support custom URL shorteners &amp; auto-delete timers
 • Deliver media instantly with clean formatting</blockquote>
 
-🚀 <i>Send or forward any file, video, photo, or audio to get a shareable link right away.</i>"""
+🚀 <i>Send Or Forward Any File, Video, Photo, Or Audio To Get Shareable Link Right Away.</i>"""
 
     FORCE_SUB_TXT = """👋 <b>Hello, {}!</b>
 
@@ -67,7 +68,6 @@ Toggle protection modes or tap any button below to update channels and API keys 
     ABOUT_TXT = """ℹ️ <b>About This Bot</b>
 
 <blockquote>🤖 <b>Bot:</b> {}
-⚡ <b>Engine:</b> High-Speed Asynchronous File Store
 🐍 <b>Runtime:</b> <a href="https://www.python.org">Python 3.10+</a>
 📚 <b>Framework:</b> <a href="https://docs.pyrogram.org">Pyrofork (Pyrogram)</a>
 🗄️ <b>Database:</b> MongoDB (Motor Async)
