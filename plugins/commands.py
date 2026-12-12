@@ -64,7 +64,7 @@ def formate_file_name(file_name):
     return cleaned.strip()
 
 def parse_channel_id(channel_id_or_user) -> Optional[Union[int, str]]:
-    """Normalizes a channel ID (-100...) or @username, returning None if disabled."""
+    """Normalizes a channel ID (-100...), @username, or public t.me/username URL; returns None if disabled."""
     if channel_id_or_user is None:
         return None
     raw = str(channel_id_or_user).strip()
@@ -74,7 +74,14 @@ def parse_channel_id(channel_id_or_user) -> Optional[Union[int, str]]:
         return int(raw)
     if raw.lstrip("-").isdigit():
         return int(raw)
-    return raw
+    # Normalize public Telegram links like https://t.me/SSBotsUpdates -> @SSBotsUpdates
+    for prefix in ("https://t.me/", "http://t.me/", "t.me/", "https://telegram.me/", "http://telegram.me/"):
+        if raw.lower().startswith(prefix):
+            slug = raw[len(prefix):].strip().split("/")[0].split("?")[0]
+            if slug and not slug.startswith("+") and slug.lower() != "joinchat":
+                return f"@{slug.lstrip('@')}"
+            return None
+    return raw if raw.startswith("@") else f"@{raw}"
 
 def is_valid_tg_url(url: Optional[str]) -> bool:
     """Validates that a Telegram channel URL is usable inside an InlineKeyboardButton."""
