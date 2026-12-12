@@ -1,0 +1,10 @@
+pyrofork==2.3.45
+Tgcrypto
+aiohttp
+pymongo[srv]==3.12.3
+motor==2.5.1
+validators
+requests
+pytz
+shortzy
+python-dotenv==0.21.1
