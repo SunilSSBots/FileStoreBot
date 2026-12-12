@@ -161,6 +161,10 @@ async def is_user_joined(
 
     user_id = message.from_user.id
 
+    # Always allow Bot Admins so misconfigured Force-Sub never locks admins out of /start or /settings
+    if user_id in ADMINS:
+        return True
+
     while True:
         try:
             member = await bot.get_chat_member(chat_id=channel_chat_id, user_id=user_id)
@@ -172,7 +176,7 @@ async def is_user_joined(
             member = None
             break
         except Exception as e:
-            logger.error(f"Force-sub check error for channel {channel_chat_id}: {e}")
+            logger.error(f"Force-sub check error for channel {channel_chat_id} ({type(e).__name__}): {e}")
             await message.reply_text(
                 text=(
                     f"<blockquote>⚠️ <b>Unable to verify channel membership right now.</b>\n"
