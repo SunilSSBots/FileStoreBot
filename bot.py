@@ -72,7 +72,6 @@ app_bot = FileStoreBot()
 routes = web.RouteTableDef()
 
 @routes.get("/")
-@routes.head("/")
 async def root_handler(_):
     return web.json_response({
         "status": "running",
@@ -84,7 +83,6 @@ async def root_handler(_):
     })
 
 @routes.get("/health")
-@routes.head("/health")
 async def health_handler(_):
     return web.json_response({"status": "ok"})
 
