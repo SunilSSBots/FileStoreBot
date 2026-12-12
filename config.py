@@ -25,10 +25,10 @@ def is_enabled(value, default=False):
 API_ID = int(environ.get("API_ID", "") or 0)
 API_HASH = environ.get("API_HASH", "")
 BOT_TOKEN = environ.get("BOT_TOKEN", "")
-BOT_USERNAME = environ.get("BOT_USERNAME", "SS_File_StoreBot").replace("@", "")
+BOT_USERNAME = environ.get("BOT_USERNAME", "").replace("@", "")
 
 PICS = (environ.get('PICS', 'https://iili.io/oTqkwDG.jpg')).split()
-ADMINS = [int(admin) for admin in environ.get('ADMINS', '2032446867').split() if id_pattern.search(admin)]
+ADMINS = [int(admin) for admin in environ.get('ADMINS', '').split() if id_pattern.search(admin)]
 PORT = int(environ.get("PORT", "3000") or 3000)
 
 # Database Information
@@ -41,17 +41,17 @@ AUTO_DELETE = int(environ.get("AUTO_DELETE", "30") or 30)  # Time in Minutes
 AUTO_DELETE_TIME = int(environ.get("AUTO_DELETE_TIME", "1800") or 1800)  # Time in Seconds
 
 # Storage Channel Information
-LOG_CHANNEL = int(environ.get("LOG_CHANNEL", "-1002818525384") or -1002818525384)
+LOG_CHANNEL = int(environ.get("LOG_CHANNEL", "") or -1002818525384)
 
 # Force Subscribe & Deals Channel Configuration
-FSUB_CHANNEL = environ.get("FSUB_CHANNEL", "-1002818525384")
-FSUB_CHANNEL_LINK = environ.get("FSUB_CHANNEL_LINK", "https://t.me/SSBotsUpdates")
-VERIFY_PIC = environ.get("VERIFY_PIC", "")
+FSUB_CHANNEL = environ.get("FSUB_CHANNEL", "")
+FSUB_CHANNEL_LINK = environ.get("FSUB_CHANNEL_LINK", "")
+VERIFY_PIC = environ.get("VERIFY_PIC", "https://iili.io/oTqkwDG.jpg")
 FSUB_AUTO_DELETE = int(environ.get("FSUB_AUTO_DELETE", "30") or 30)
 OWNER_USERNAME = environ.get("OWNER_USERNAME", "Sunil_Sharma_2_0_Bot").replace("@", "")
 
-DEALS_CHANNEL = environ.get("DEALS_CHANNEL", "@Tg_Shoping")
-DEALS_CHANNEL_LINK = environ.get("DEALS_CHANNEL_LINK", "https://t.me/Tg_Shoping")
+DEALS_CHANNEL = environ.get("DEALS_CHANNEL", "")
+DEALS_CHANNEL_LINK = environ.get("DEALS_CHANNEL_LINK", "")
 DEALS_MODE = is_enabled(environ.get('DEALS_MODE', "False"), False)
 
 # File Caption Information
