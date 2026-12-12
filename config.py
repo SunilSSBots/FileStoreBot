@@ -27,12 +27,12 @@ API_HASH = environ.get("API_HASH", "")
 BOT_TOKEN = environ.get("BOT_TOKEN", "")
 BOT_USERNAME = environ.get("BOT_USERNAME", "SS_File_StoreBot").replace("@", "")
 
-PICS = (environ.get('PICS', 'https://iili.io/oI8c66Q.jpg')).split()
+PICS = (environ.get('PICS', 'https://ibb.co/M5fpFZVQ')).split()
 ADMINS = [int(admin) for admin in environ.get('ADMINS', '2032446867').split() if id_pattern.search(admin)]
 PORT = int(environ.get("PORT", "3000") or 3000)
 
 # Database Information
-DB_URI = environ.get("DB_URI", "mongodb+srv://saytdlp_db_user:sw6eTDVXW9UUfRzn@cluster0.5a1hvqu.mongodb.net/?appName=Cluster0")
+DB_URI = environ.get("DB_URI", "")
 DB_NAME = environ.get("DB_NAME", "Ssfilestorebot")
 
 # Auto Delete Information
@@ -65,6 +65,19 @@ SHORTENER_MODE = is_enabled(environ.get('SHORTENER_MODE', "False"), False)
 SHORTLINK_URL = environ.get("SHORTLINK_URL", "").replace("https://", "").replace("http://", "").strip("/")
 SHORTLINK_API = environ.get("SHORTLINK_API", "")
 VERIFY_TUTORIAL = environ.get("VERIFY_TUTORIAL", "")
+
+# Keep-Alive Configuration
+# Paste your Render URL here once (e.g. "https://your-bot.onrender.com")
+# Automatically used by BOTH bot.py self-ping and GitHub Actions (.github/workflows/keep_alive.yml)
+DEFAULT_KEEP_ALIVE_URL = ""
+
+KEEP_ALIVE_URL = (
+    environ.get("KEEP_ALIVE_URL")
+    or environ.get("RENDER_EXTERNAL_URL")
+    or environ.get("APP_URL")
+    or DEFAULT_KEEP_ALIVE_URL
+).strip().rstrip("/")
+PING_INTERVAL = int(environ.get("PING_INTERVAL", "600") or 600)  # Seconds (default: 10 min)
 
 # Join Our Telegram Channel :- @SSBotsUpdates
 # Subscribe YouTube Channel For More Bots Updates :- SunilWebTricks
